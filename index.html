@@ -1,0 +1,895 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>MotoParts Sénégal - Stockage Illimité | Pièces Moto</title>
+    <!-- Font Awesome 6 -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <!-- Google Fonts Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', sans-serif;
+        }
+
+        body {
+            background: #0a0c12;
+            color: #eef2ff;
+            padding: 24px 20px;
+        }
+
+        .app-container {
+            max-width: 1500px;
+            margin: 0 auto;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 28px;
+        }
+
+        .admin-panel {
+            flex: 1.2;
+            min-width: 320px;
+            background: #11151f;
+            border-radius: 32px;
+            box-shadow: 0 20px 35px -12px rgba(0,0,0,0.5), 0 0 0 1px rgba(0, 200, 100, 0.2);
+            padding: 28px;
+            height: fit-content;
+            border: 1px solid rgba(0, 200, 100, 0.3);
+        }
+
+        .shop-panel {
+            flex: 2.2;
+            min-width: 300px;
+            background: #11151f;
+            border-radius: 32px;
+            padding: 28px;
+            border: 1px solid #2a2f3f;
+        }
+
+        h2 {
+            font-size: 1.7rem;
+            font-weight: 800;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            border-left: 5px solid #00c864;
+            padding-left: 18px;
+            color: #e6ffed;
+        }
+
+        h3 {
+            font-size: 1.2rem;
+            font-weight: 600;
+            margin: 24px 0 16px 0;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: #a0ffcc;
+        }
+
+        .form-group {
+            margin-bottom: 18px;
+        }
+
+        label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 6px;
+            font-size: 0.8rem;
+            color: #b9c3d4;
+        }
+
+        input, textarea, select {
+            width: 100%;
+            padding: 12px 14px;
+            border: 1.5px solid #2a2f3f;
+            border-radius: 18px;
+            font-size: 0.9rem;
+            background: #0f131c;
+            color: #f0f3fa;
+        }
+
+        input:focus, textarea:focus, select:focus {
+            outline: none;
+            border-color: #00c864;
+            box-shadow: 0 0 0 3px rgba(0,200,100,0.2);
+        }
+
+        .image-preview-area {
+            margin-top: 10px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+        .current-img-preview {
+            width: 80px;
+            height: 80px;
+            background: #1a1f2c;
+            border-radius: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            border: 2px solid #00c864;
+        }
+        .current-img-preview img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        .img-placeholder {
+            font-size: 2rem;
+            color: #00c864;
+        }
+
+        .camera-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.95);
+            z-index: 2000;
+            justify-content: center;
+            align-items: center;
+            flex-direction: column;
+        }
+        .camera-modal.active {
+            display: flex;
+        }
+        .camera-container {
+            background: #000;
+            border-radius: 32px;
+            overflow: hidden;
+            width: 90%;
+            max-width: 500px;
+            border: 3px solid #00c864;
+        }
+        video, #cameraPreview {
+            width: 100%;
+            max-height: 60vh;
+            background: #000;
+        }
+        .camera-controls {
+            display: flex;
+            gap: 15px;
+            padding: 20px;
+            justify-content: center;
+            background: #11151f;
+        }
+        button {
+            background: #00c864;
+            border: none;
+            color: #0a0c12;
+            padding: 10px 22px;
+            border-radius: 40px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: 0.2s;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+        button:hover {
+            background: #00a854;
+            transform: translateY(-2px);
+        }
+        .btn-danger {
+            background: #dc2626;
+            color: white;
+        }
+        .btn-outline {
+            background: transparent;
+            border: 1.5px solid #00c864;
+            color: #a0ffcc;
+        }
+        .stock-badge {
+            background: #1f2a3a;
+            padding: 4px 10px;
+            border-radius: 30px;
+            font-size: 0.7rem;
+            font-weight: 700;
+            color: #6effa8;
+        }
+        .stock-low {
+            background: #3a1f1f;
+            color: #ff8a7a;
+        }
+        .admin-product-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: #0c101a;
+            border-radius: 20px;
+            padding: 12px 16px;
+            margin-bottom: 12px;
+            border: 1px solid #2a2f3f;
+        }
+        .stock-control {
+            display: flex;
+            gap: 6px;
+            margin-top: 5px;
+        }
+        .stock-control button {
+            background: #2a3448;
+            color: #e6ffed;
+            padding: 2px 10px;
+            font-size: 0.7rem;
+        }
+        .search-section {
+            margin-bottom: 28px;
+            background: #0c101a;
+            border-radius: 60px;
+            padding: 4px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            border: 1px solid #2a2f3f;
+        }
+        .search-section input {
+            background: transparent;
+            border: none;
+            padding: 14px 20px;
+            font-size: 1rem;
+            flex: 1;
+        }
+        .products-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+            gap: 24px;
+            margin: 20px 0;
+        }
+        .product-card {
+            background: #0c101a;
+            border-radius: 28px;
+            border: 1px solid #2a2f3f;
+            overflow: hidden;
+            transition: 0.25s;
+        }
+        .product-card:hover {
+            transform: translateY(-6px);
+            border-color: #00c864;
+        }
+        .card-img {
+            height: 180px;
+            background: #080b12;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            border-bottom: 1px solid #00c864;
+        }
+        .card-img img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        .price-xof {
+            font-weight: 800;
+            font-size: 1.25rem;
+            color: #f5b042;
+            margin: 8px 0;
+        }
+        .add-to-cart.disabled {
+            background: #4a5a4a;
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+        .cart-section {
+            background: #0f131e;
+            border-radius: 28px;
+            padding: 20px;
+            margin-top: 28px;
+            border: 1px solid #00c86460;
+        }
+        .cart-total {
+            font-weight: 800;
+            font-size: 1.3rem;
+            text-align: right;
+            color: #f5b042;
+        }
+        .notification {
+            position: fixed;
+            bottom: 25px;
+            right: 25px;
+            background: #1e293b;
+            padding: 12px 24px;
+            border-radius: 60px;
+            z-index: 1100;
+            transition: 0.2s;
+            opacity: 0;
+            pointer-events: none;
+            border-left: 4px solid #00c864;
+        }
+        .notification.show { opacity: 1; }
+        .senegal-flag {
+            background: linear-gradient(90deg, #00853e 0%, #00853e 33%, #fdcc0d 33%, #fdcc0d 66%, #e31b23 66%, #e31b23 100%);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+        @media (max-width: 860px) { .app-container { flex-direction: column; } }
+        .badge-permanent {
+            background: #00c86420;
+            font-size: 0.7rem;
+            padding: 4px 12px;
+            border-radius: 30px;
+            display: inline-block;
+        }
+        .storage-info {
+            background: #0c101a;
+            border-radius: 16px;
+            padding: 8px 12px;
+            margin-top: 16px;
+            font-size: 0.7rem;
+            text-align: center;
+            color: #a0ffcc;
+            border: 1px dashed #00c864;
+        }
+    </style>
+</head>
+<body>
+
+<div class="app-container">
+    <div class="admin-panel">
+        <div style="display:flex; align-items:center; gap:10px; margin-bottom:20px;">
+            <i class="fas fa-motorcycle" style="color:#00c864; font-size:2rem;"></i>
+            <h2 style="border-left:none; padding-left:0;">MotoParts <span class="senegal-flag">🇸🇳 Sénégal</span></h2>
+        </div>
+        <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap:wrap;">
+            <h2 style="font-size:1.3rem;"><i class="fas fa-tools"></i> Gestion (XOF)</h2>
+            <span class="badge-permanent"><i class="fas fa-database"></i> Mémoire Illimitée</span>
+        </div>
+        <form id="productForm">
+            <div class="form-group">
+                <label><i class="fas fa-microchip"></i> Nom pièce</label>
+                <input type="text" id="prodName" placeholder="Ex: Kit chaîne, Plaquette frein..." required>
+            </div>
+            <div class="form-group">
+                <label><i class="fas fa-tag"></i> Catégorie</label>
+                <select id="prodCategory">
+                    <option>Freinage</option><option>Moteur</option><option>Transmission</option>
+                    <option>Pneumatiques</option><option>Échappement</option><option>Éclairage</option>
+                    <option>Carrosserie</option><option>Huile & Filtres</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label><i class="fas fa-align-left"></i> Description / Compatibilité</label>
+                <textarea id="prodDesc" rows="2" placeholder="Compatibilité: Yamaha, Honda, TVS, Bajaj..."></textarea>
+            </div>
+            <div class="form-group">
+                <label><i class="fas fa-money-bill-wave"></i> Prix (FCFA)</label>
+                <input type="number" id="prodPrice" step="100" placeholder="ex: 12500" required>
+            </div>
+            <div class="form-group">
+                <label><i class="fas fa-boxes"></i> Stock</label>
+                <input type="number" id="prodStock" min="0" value="8" required>
+            </div>
+            <div class="form-group">
+                <label><i class="fas fa-image"></i> Photo produit (stockage illimité)</label>
+                <div style="display:flex; gap:10px; flex-wrap:wrap;">
+                    <input type="file" id="prodImage" accept="image/jpeg,image/png,image/webp" style="flex:1;">
+                    <button type="button" id="openCameraBtn" style="background:#2a3448;"><i class="fas fa-camera"></i> Appareil photo</button>
+                </div>
+                <div class="image-preview-area">
+                    <div class="current-img-preview" id="currentImagePreview">
+                        <span class="img-placeholder"><i class="fas fa-camera"></i></span>
+                    </div>
+                    <small>Photo appareil ou upload (jusqu'à plusieurs Mo)</small>
+                </div>
+            </div>
+            <div style="display: flex; gap: 10px;">
+                <button type="submit" id="submitBtn"><i class="fas fa-plus-circle"></i> Ajouter</button>
+                <button type="button" id="cancelEditBtn" class="btn-outline" style="display:none;">Annuler</button>
+            </div>
+        </form>
+        <div class="storage-info">
+            <i class="fas fa-infinity"></i> Stockage permanent illimité (IndexedDB) - Les produits restent à vie
+        </div>
+        <div style="margin-top: 20px;">
+            <h3><i class="fas fa-list-ul"></i> Catalogue complet</h3>
+            <div id="adminProductList">Chargement...</div>
+        </div>
+    </div>
+
+    <div class="shop-panel">
+        <h2><i class="fas fa-store"></i> Boutique Pièces Moto 🇸🇳</h2>
+        <div class="search-section">
+            <i class="fas fa-search" style="margin-left:15px; color:#00c864;"></i>
+            <input type="text" id="searchInput" placeholder="Rechercher (frein, chaîne, Yamaha, pneu...)" autocomplete="off">
+            <button id="searchBtn"><i class="fas fa-filter"></i> Filtrer</button>
+            <button id="resetSearchBtn" class="btn-outline" style="background:transparent;"><i class="fas fa-sync-alt"></i></button>
+        </div>
+        <div id="shopProductsGrid" class="products-grid"> Chargement... </div>
+
+        <div class="cart-section">
+            <h3><i class="fas fa-shopping-cart"></i> Panier <span id="cartCount" class="stock-badge">0</span></h3>
+            <div id="cartItemsContainer">Panier vide</div>
+            <div class="cart-total">Total: <span id="cartTotal">0</span> FCFA</div>
+            <button id="checkoutBtn" style="background:#1e7a4d; width:100%;"><i class="fas fa-check-double"></i> Valider commande</button>
+        </div>
+    </div>
+</div>
+
+<!-- MODAL CAMERA -->
+<div id="cameraModal" class="camera-modal">
+    <div class="camera-container">
+        <video id="video" autoplay playsinline></video>
+        <canvas id="canvas" style="display:none;"></canvas>
+        <div class="camera-controls">
+            <button id="capturePhotoBtn" class="capture-btn"><i class="fas fa-camera"></i> Prendre photo</button>
+            <button id="closeCameraBtn" style="background:#dc2626;"><i class="fas fa-times"></i> Fermer</button>
+        </div>
+    </div>
+</div>
+
+<div id="notification" class="notification">✔️</div>
+
+<script>
+    // ========== MÉMOIRE ILLIMITÉE AVEC INDEXEDDB ==========
+    // IndexedDB permet un stockage permanent de plusieurs centaines de Mo voire Go
+    // Contrairement à localStorage (limité à ~5-10Mo), ici c'est illimité virtuellement
+    const DB_NAME = "MotoPartsSenegal_UnlimitedDB";
+    const DB_VERSION = 3;
+    const PRODUCTS_STORE = "products_unlimited";
+    const CART_STORE = "cart_unlimited";
+
+    let db = null;
+    let productsCache = [];
+    let cartCache = [];
+    let currentSearchTerm = "";
+    let editModeId = null;
+    let stream = null;
+    let capturedPhotoTemp = null;
+
+    // Initialisation IndexedDB avec gestion d'erreur et upgrade
+    function openDB() {
+        return new Promise((resolve, reject) => {
+            const request = indexedDB.open(DB_NAME, DB_VERSION);
+            request.onerror = () => reject(request.error);
+            request.onsuccess = () => {
+                db = request.result;
+                // Gestion de la fermeture inattendue
+                db.onclose = () => console.log("DB fermée");
+                db.onversionchange = () => { db.close(); };
+                resolve(db);
+            };
+            request.onupgradeneeded = (event) => {
+                const dbRef = event.target.result;
+                // Suppression des anciennes stores pour éviter les conflits
+                if(dbRef.objectStoreNames.contains(PRODUCTS_STORE)) dbRef.deleteObjectStore(PRODUCTS_STORE);
+                if(dbRef.objectStoreNames.contains(CART_STORE)) dbRef.deleteObjectStore(CART_STORE);
+                // Création des stores avec capacité illimitée
+                const productStore = dbRef.createObjectStore(PRODUCTS_STORE, { keyPath: "id", autoIncrement: false });
+                productStore.createIndex("name_idx", "name", { unique: false });
+                productStore.createIndex("category_idx", "category", { unique: false });
+                productStore.createIndex("price_idx", "price", { unique: false });
+                const cartStore = dbRef.createObjectStore(CART_STORE, { keyPath: "id" });
+                cartStore.createIndex("name_idx", "name", { unique: false });
+                console.log("Stockage illimité configuré");
+            };
+        });
+    }
+
+    // Charger tous les produits
+    async function loadProductsFromDB() {
+        if(!db) await openDB();
+        return new Promise((resolve, reject) => {
+            const transaction = db.transaction([PRODUCTS_STORE], "readonly");
+            const store = transaction.objectStore(PRODUCTS_STORE);
+            const request = store.getAll();
+            request.onsuccess = () => {
+                let products = request.result || [];
+                if(products.length === 0) {
+                    // Catalogue initial étendu (démonstration)
+                    const demoProducts = [
+                        { id: 6001, name: "Kit chaîne DID 520 VX", category: "Transmission", description: "Pour Yamaha MT-07, Honda CB500, résistance optimale", price: 78500, stock: 6, imageBase64: "" },
+                        { id: 6002, name: "Plaquettes frein Brembo SC", category: "Freinage", description: "Haute performance, compatible Bajaj, TVS, Haojue", price: 18500, stock: 12, imageBase64: "" },
+                        { id: 6003, name: "Pneu arrière Pirelli Diablo Rosso IV", category: "Pneumatiques", description: "140/70-17, adhérence parfaite pour sportives", price: 125000, stock: 4, imageBase64: "" },
+                        { id: 6004, name: "Filtre à air K&N haute performance", category: "Moteur", description: "Réutilisable, compatible Suzuki GSX, Yamaha R1", price: 32500, stock: 5, imageBase64: "" },
+                        { id: 6005, name: "Bougie NGK Iridium (lot de 2)", category: "Moteur", description: "Allumage optimal, durée de vie prolongée", price: 9800, stock: 15, imageBase64: "" },
+                        { id: 6006, name: "Échappement Akrapovic slip-on", category: "Échappement", description: "Son profond, gain de puissance, livré Sénégal", price: 455000, stock: 2, imageBase64: "" },
+                        { id: 6007, name: "Poignées chauffantes Oxford", category: "Accessoires", description: "3 modes, pour hivernage au Sénégal", price: 22500, stock: 7, imageBase64: "" }
+                    ];
+                    const addTx = db.transaction([PRODUCTS_STORE], "readwrite");
+                    const addStore = addTx.objectStore(PRODUCTS_STORE);
+                    demoProducts.forEach(p => addStore.add(p));
+                    addTx.oncomplete = () => resolve(demoProducts);
+                    addTx.onerror = () => reject(addTx.error);
+                } else {
+                    resolve(products);
+                }
+            };
+            request.onerror = () => reject(request.error);
+        });
+    }
+
+    // Sauvegarde complète des produits (remplacement efficace)
+    async function saveAllProducts(productsArray) {
+        if(!db) await openDB();
+        return new Promise((resolve, reject) => {
+            const transaction = db.transaction([PRODUCTS_STORE], "readwrite");
+            const store = transaction.objectStore(PRODUCTS_STORE);
+            const clearRequest = store.clear();
+            clearRequest.onsuccess = () => {
+                let added = 0;
+                const total = productsArray.length;
+                if(total === 0) { resolve(); return; }
+                productsArray.forEach(product => {
+                    const addReq = store.add(product);
+                    addReq.onsuccess = () => { added++; if(added === total) resolve(); };
+                    addReq.onerror = (err) => reject(err);
+                });
+            };
+            clearRequest.onerror = () => reject(clearRequest.error);
+        });
+    }
+
+    // Panier
+    async function loadCartFromDB() {
+        if(!db) await openDB();
+        return new Promise((resolve, reject) => {
+            const transaction = db.transaction([CART_STORE], "readonly");
+            const store = transaction.objectStore(CART_STORE);
+            const request = store.getAll();
+            request.onsuccess = () => resolve(request.result || []);
+            request.onerror = () => reject(request.error);
+        });
+    }
+
+    async function saveCartToDB(cartArray) {
+        if(!db) await openDB();
+        return new Promise((resolve, reject) => {
+            const transaction = db.transaction([CART_STORE], "readwrite");
+            const store = transaction.objectStore(CART_STORE);
+            const clearReq = store.clear();
+            clearReq.onsuccess = () => {
+                let added = 0;
+                if(cartArray.length === 0) { resolve(); return; }
+                cartArray.forEach(item => {
+                    store.add(item).onsuccess = () => { added++; if(added === cartArray.length) resolve(); };
+                });
+            };
+            clearReq.onerror = () => reject(clearReq.error);
+        });
+    }
+
+    // Helpers
+    function formatXOF(amount) { return new Intl.NumberFormat('fr-SN', { style: 'currency', currency: 'XOF' }).format(amount); }
+    function escapeHtml(str) { if(!str) return ""; return str.replace(/[&<>]/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;'}[m])); }
+    
+    async function notify(msg, isErr = false) {
+        const n = document.getElementById("notification");
+        n.textContent = msg;
+        n.style.backgroundColor = isErr ? "#b91c1c" : "#0f172a";
+        n.classList.add("show");
+        setTimeout(() => n.classList.remove("show"), 2200);
+    }
+
+    // Rendu admin
+    async function renderAdminList() {
+        const container = document.getElementById("adminProductList");
+        if(!container) return;
+        if(productsCache.length === 0) { container.innerHTML = `<div class="admin-product-item">Aucune pièce, ajoutez-en (stockage illimité)</div>`; return; }
+        container.innerHTML = "";
+        for(const prod of productsCache) {
+            const imgHtml = prod.imageBase64 ? `<img src="${prod.imageBase64}" style="width:40px; height:40px; border-radius:12px; object-fit:cover; margin-right:12px;">` : `<i style="font-size:28px; margin-right:12px; color:#00c864;" class="fas fa-cog"></i>`;
+            const div = document.createElement("div");
+            div.className = "admin-product-item";
+            div.innerHTML = `
+                <div style="display:flex; align-items:center; flex:2;">
+                    ${imgHtml}
+                    <div class="product-info-admin">
+                        <strong>${escapeHtml(prod.name)}</strong>
+                        <div style="font-size:0.7rem;">${prod.category} | ${formatXOF(prod.price)} | Stock: ${prod.stock}</div>
+                        <div class="stock-control">
+                            <button class="stock-decr" data-id="${prod.id}" data-delta="-1">-1</button>
+                            <span>${prod.stock}</span>
+                            <button class="stock-incr" data-id="${prod.id}" data-delta="1">+1</button>
+                            <button class="stock-set" data-id="${prod.id}" style="background:#00c864;">Set</button>
+                        </div>
+                    </div>
+                </div>
+                <div style="display:flex; gap:6px;">
+                    <button class="edit-product" data-id="${prod.id}" style="background:#2a3448;"><i class="fas fa-edit"></i></button>
+                    <button class="delete-product btn-danger" data-id="${prod.id}"><i class="fas fa-trash"></i></button>
+                </div>
+            `;
+            container.appendChild(div);
+        }
+        document.querySelectorAll(".stock-decr").forEach(btn => btn.addEventListener("click", () => adjustStock(parseInt(btn.dataset.id), -1)));
+        document.querySelectorAll(".stock-incr").forEach(btn => btn.addEventListener("click", () => adjustStock(parseInt(btn.dataset.id), 1)));
+        document.querySelectorAll(".stock-set").forEach(btn => btn.addEventListener("click", async () => { let v = prompt("Nouveau stock (quantité)"); if(v && !isNaN(parseInt(v))) await adjustStock(parseInt(btn.dataset.id), 0, parseInt(v)); }));
+        document.querySelectorAll(".delete-product").forEach(btn => btn.addEventListener("click", () => deleteProduct(parseInt(btn.dataset.id))));
+        document.querySelectorAll(".edit-product").forEach(btn => btn.addEventListener("click", () => editProductById(parseInt(btn.dataset.id))));
+    }
+
+    async function adjustStock(pid, delta, setExact = null) {
+        const idx = productsCache.findIndex(p => p.id === pid);
+        if(idx === -1) return;
+        let newStock = setExact !== null ? setExact : productsCache[idx].stock + delta;
+        if(newStock < 0) newStock = 0;
+        productsCache[idx].stock = newStock;
+        await saveAllProducts(productsCache);
+        await renderAdminList();
+        await renderShopGrid(currentSearchTerm);
+        await syncCartWithStock(pid);
+        await renderCart();
+        notify(`Stock: ${productsCache[idx].name} → ${newStock}`);
+    }
+
+    async function syncCartWithStock(pid) {
+        const prod = productsCache.find(p => p.id === pid);
+        if(!prod) return;
+        const cartIdx = cartCache.findIndex(c => c.id === pid);
+        if(cartIdx !== -1 && cartCache[cartIdx].quantity > prod.stock) {
+            cartCache[cartIdx].quantity = prod.stock;
+            if(cartCache[cartIdx].quantity === 0) cartCache.splice(cartIdx, 1);
+            await saveCartToDB(cartCache);
+            await renderCart();
+        }
+    }
+
+    async function deleteProduct(pid) {
+        productsCache = productsCache.filter(p => p.id !== pid);
+        cartCache = cartCache.filter(c => c.id !== pid);
+        await saveAllProducts(productsCache);
+        await saveCartToDB(cartCache);
+        await renderAdminList();
+        await renderShopGrid(currentSearchTerm);
+        await renderCart();
+        notify("Pièce supprimée définitivement");
+    }
+
+    function editProductById(pid) {
+        const prod = productsCache.find(p => p.id === pid);
+        if(!prod) return;
+        document.getElementById("prodName").value = prod.name;
+        document.getElementById("prodCategory").value = prod.category;
+        document.getElementById("prodDesc").value = prod.description;
+        document.getElementById("prodPrice").value = prod.price;
+        document.getElementById("prodStock").value = prod.stock;
+        if(prod.imageBase64) updateImagePreview(prod.imageBase64);
+        else updateImagePreview(null);
+        editModeId = pid;
+        document.getElementById("submitBtn").innerHTML = '<i class="fas fa-save"></i> Modifier';
+        document.getElementById("cancelEditBtn").style.display = "inline-flex";
+        window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function cancelEdit() {
+        editModeId = null;
+        document.getElementById("productForm").reset();
+        document.getElementById("prodStock").value = 8;
+        document.getElementById("submitBtn").innerHTML = '<i class="fas fa-plus-circle"></i> Ajouter';
+        document.getElementById("cancelEditBtn").style.display = "none";
+        updateImagePreview(null);
+        document.getElementById("prodImage").value = "";
+        capturedPhotoTemp = null;
+    }
+
+    function updateImagePreview(base64) {
+        const previewDiv = document.getElementById("currentImagePreview");
+        if(base64) previewDiv.innerHTML = `<img src="${base64}" style="width:100%;height:100%;object-fit:cover;">`;
+        else previewDiv.innerHTML = `<span class="img-placeholder"><i class="fas fa-camera"></i></span>`;
+    }
+
+    async function handleProductSubmit(e) {
+        e.preventDefault();
+        const name = document.getElementById("prodName").value.trim();
+        const category = document.getElementById("prodCategory").value;
+        const description = document.getElementById("prodDesc").value.trim();
+        const price = parseFloat(document.getElementById("prodPrice").value);
+        let stock = parseInt(document.getElementById("prodStock").value);
+        const fileInput = document.getElementById("prodImage");
+        let imageBase64 = capturedPhotoTemp || "";
+
+        if(!name) { notify("Nom requis", true); return; }
+        if(isNaN(price) || price <= 0) { notify("Prix valide requis", true); return; }
+
+        if(fileInput.files && fileInput.files[0] && !capturedPhotoTemp) {
+            imageBase64 = await new Promise((resolve) => {
+                const reader = new FileReader();
+                reader.onload = (ev) => resolve(ev.target.result);
+                reader.readAsDataURL(fileInput.files[0]);
+            });
+        } else if(editModeId && !imageBase64) {
+            const existing = productsCache.find(p => p.id === editModeId);
+            if(existing) imageBase64 = existing.imageBase64 || "";
+        }
+
+        if(editModeId !== null) {
+            const idx = productsCache.findIndex(p => p.id === editModeId);
+            if(idx !== -1) {
+                productsCache[idx] = { ...productsCache[idx], name, category, description, price, stock, imageBase64 };
+                await saveAllProducts(productsCache);
+                notify("Pièce modifiée avec stockage permanent !");
+                cancelEdit();
+                await renderAdminList();
+                await renderShopGrid(currentSearchTerm);
+                await syncCartWithStock(editModeId);
+                await renderCart();
+            }
+        } else {
+            const newId = Date.now();
+            productsCache.push({ id: newId, name, category, description, price, stock, imageBase64 });
+            await saveAllProducts(productsCache);
+            notify(`Pièce "${name}" ajoutée définitivement (stockage illimité)`);
+            document.getElementById("productForm").reset();
+            document.getElementById("prodStock").value = 8;
+            updateImagePreview(null);
+            fileInput.value = "";
+            capturedPhotoTemp = null;
+            await renderAdminList();
+            await renderShopGrid(currentSearchTerm);
+        }
+    }
+
+    // Boutique avec recherche
+    async function renderShopGrid(searchTerm = "") {
+        const grid = document.getElementById("shopProductsGrid");
+        if(!grid) return;
+        let filtered = productsCache;
+        if(searchTerm.trim()) {
+            const term = searchTerm.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+            filtered = productsCache.filter(p => 
+                p.name.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").includes(term) ||
+                p.category.toLowerCase().includes(term) ||
+                p.description.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").includes(term)
+            );
+        }
+        if(filtered.length === 0) { grid.innerHTML = `<div style="text-align:center; padding:40px;">🔧 Aucune pièce trouvée</div>`; return; }
+        grid.innerHTML = "";
+        for(const prod of filtered) {
+            const out = prod.stock <= 0;
+            const imgCont = prod.imageBase64 ? `<img src="${prod.imageBase64}" alt="${escapeHtml(prod.name)}">` : `<div style="font-size:3rem; color:#00c864;"><i class="fas fa-motorcycle"></i></div>`;
+            const card = document.createElement("div");
+            card.className = "product-card";
+            card.innerHTML = `
+                <div class="card-img">${imgCont}</div>
+                <div style="padding:16px;">
+                    <div style="font-weight:800;">${escapeHtml(prod.name)}</div>
+                    <div style="font-size:0.7rem; background:#00c86420; display:inline-block; padding:2px 12px; border-radius:30px;">${escapeHtml(prod.category)}</div>
+                    <div class="price-xof">${formatXOF(prod.price)}</div>
+                    <div><span class="stock-badge ${prod.stock<=2 ? 'stock-low' : ''}"><i class="fas fa-box"></i> Stock: ${prod.stock}</span></div>
+                    <button class="add-to-cart ${out ? 'disabled' : ''}" data-id="${prod.id}" data-name="${escapeHtml(prod.name)}" data-price="${prod.price}" data-img="${escapeHtml(prod.imageBase64 || '')}" ${out ? 'disabled' : ''}>
+                        <i class="fas fa-cart-plus"></i> ${out ? 'Rupture' : 'Ajouter panier'}
+                    </button>
+                </div>
+            `;
+            grid.appendChild(card);
+        }
+        document.querySelectorAll(".add-to-cart:not(.disabled)").forEach(btn => {
+            btn.addEventListener("click", async () => {
+                const id = parseInt(btn.dataset.id);
+                const name = btn.dataset.name;
+                const price = parseFloat(btn.dataset.price);
+                const img = btn.dataset.img;
+                await addToCart(id, name, price, img);
+            });
+        });
+    }
+
+    async function addToCart(id, name, price, imgBase64) {
+        const prod = productsCache.find(p => p.id === id);
+        if(!prod || prod.stock <= 0) { notify("Stock insuffisant", true); return; }
+        const existing = cartCache.find(i => i.id === id);
+        if(existing) {
+            if(existing.quantity + 1 > prod.stock) { notify(`Stock max: ${prod.stock}`, true); return; }
+            existing.quantity++;
+        } else {
+            cartCache.push({ id, name, price, quantity: 1, imageBase64: imgBase64 });
+        }
+        await saveCartToDB(cartCache);
+        await renderCart();
+        notify(`${name} ajouté (${formatXOF(price)})`);
+    }
+
+    async function renderCart() {
+        const container = document.getElementById("cartItemsContainer");
+        const totalSpan = document.getElementById("cartTotal");
+        const countSpan = document.getElementById("cartCount");
+        if(!container) return;
+        if(cartCache.length === 0) { container.innerHTML = `<div style="padding:10px; text-align:center;">🛒 Panier vide</div>`; totalSpan.innerText = "0"; countSpan.innerText = "0"; return; }
+        let total = 0, qty = 0, html = "";
+        cartCache.forEach((item, idx) => {
+            const itemTot = item.price * item.quantity;
+            total += itemTot; qty += item.quantity;
+            const miniImg = item.imageBase64 ? `<img src="${item.imageBase64}" style="width:28px;height:28px;border-radius:8px;object-fit:cover;">` : `<i class="fas fa-cog"></i>`;
+            html += `<div style="display:flex; justify-content:space-between; margin-bottom:8px; border-bottom:1px solid #2a3448; padding-bottom:8px;">
+                        <div style="display:flex; gap:8px; align-items:center;">${miniImg}<strong>${escapeHtml(item.name)}</strong> x${item.quantity}</div>
+                        <div>${formatXOF(itemTot)} 
+                            <button class="cart-minus" data-idx="${idx}" style="background:#b91c1c; padding:4px 10px;">-</button>
+                            <button class="cart-remove" data-idx="${idx}" style="background:#4a5568; padding:4px 8px;"><i class="fas fa-trash"></i></button>
+                        </div>
+                    </div>`;
+        });
+        container.innerHTML = html;
+        totalSpan.innerText = total.toLocaleString('fr-SN');
+        countSpan.innerText = qty;
+        document.querySelectorAll(".cart-minus").forEach(btn => btn.addEventListener("click", async () => { const i = parseInt(btn.dataset.idx); if(cartCache[i]) { if(cartCache[i].quantity>1) cartCache[i].quantity--; else cartCache.splice(i,1); await saveCartToDB(cartCache); await renderCart(); notify("Quantité mise à jour"); } }));
+        document.querySelectorAll(".cart-remove").forEach(btn => btn.addEventListener("click", async () => { const i = parseInt(btn.dataset.idx); cartCache.splice(i,1); await saveCartToDB(cartCache); await renderCart(); notify("Retiré"); }));
+    }
+
+    async function checkout() {
+        if(cartCache.length === 0) { notify("Panier vide", true); return; }
+        for(let item of cartCache) {
+            const prod = productsCache.find(p => p.id === item.id);
+            if(!prod || prod.stock < item.quantity) { notify(`Stock insuffisant pour ${item.name}`, true); return; }
+        }
+        for(let item of cartCache) {
+            const idx = productsCache.findIndex(p => p.id === item.id);
+            if(idx !== -1) productsCache[idx].stock -= item.quantity;
+        }
+        await saveAllProducts(productsCache);
+        cartCache = [];
+        await saveCartToDB(cartCache);
+        await renderAdminList();
+        await renderShopGrid(currentSearchTerm);
+        await renderCart();
+        notify("✅ Commande validée ! Stock mis à jour (stockage illimité). Merci !");
+    }
+
+    // CAMERA
+    async function startCamera() {
+        if(stream) stream.getTracks().forEach(t => t.stop());
+        try {
+            stream = await navigator.mediaDevices.getUserMedia({ video: true });
+            document.getElementById("video").srcObject = stream;
+            await document.getElementById("video").play();
+        } catch(err) { notify("Impossible d'accéder à la caméra", true); }
+    }
+    function stopCamera() { if(stream) { stream.getTracks().forEach(t => t.stop()); stream = null; } document.getElementById("video").srcObject = null; }
+    function capturePhoto() {
+        const videoEl = document.getElementById("video");
+        const canvasEl = document.getElementById("canvas");
+        canvasEl.width = videoEl.videoWidth;
+        canvasEl.height = videoEl.videoHeight;
+        canvasEl.getContext("2d").drawImage(videoEl, 0, 0);
+        const dataURL = canvasEl.toDataURL("image/jpeg", 0.85);
+        capturedPhotoTemp = dataURL;
+        updateImagePreview(dataURL);
+        closeCameraModal();
+        notify("Photo prise ! Sauvegardez le produit (stockage illimité).");
+    }
+    function openCameraModal() { document.getElementById("cameraModal").classList.add("active"); startCamera(); }
+    function closeCameraModal() { document.getElementById("cameraModal").classList.remove("active"); stopCamera(); }
+
+    // INIT
+    async function init() {
+        await openDB();
+        productsCache = await loadProductsFromDB();
+        cartCache = await loadCartFromDB();
+        await renderAdminList();
+        await renderShopGrid("");
+        await renderCart();
+
+        document.getElementById("productForm").addEventListener("submit", handleProductSubmit);
+        document.getElementById("cancelEditBtn").addEventListener("click", cancelEdit);
+        document.getElementById("checkoutBtn").addEventListener("click", checkout);
+        document.getElementById("openCameraBtn").addEventListener("click", openCameraModal);
+        document.getElementById("capturePhotoBtn").addEventListener("click", capturePhoto);
+        document.getElementById("closeCameraBtn").addEventListener("click", closeCameraModal);
+        document.getElementById("searchBtn").addEventListener("click", () => { currentSearchTerm = document.getElementById("searchInput").value; renderShopGrid(currentSearchTerm); });
+        document.getElementById("resetSearchBtn").addEventListener("click", () => { document.getElementById("searchInput").value = ""; currentSearchTerm = ""; renderShopGrid(""); });
+        document.getElementById("searchInput").addEventListener("keypress", (e) => { if(e.key === "Enter") { currentSearchTerm = e.target.value; renderShopGrid(currentSearchTerm); } });
+        document.getElementById("prodImage").addEventListener("change", (e) => {
+            if(e.target.files[0]) {
+                const reader = new FileReader();
+                reader.onload = ev => { updateImagePreview(ev.target.result); capturedPhotoTemp = null; };
+                reader.readAsDataURL(e.target.files[0]);
+            }
+        });
+        notify("Système prêt - Stockage illimité activé", false);
+    }
+    init();
+</script>
+</body>
+</html>
